@@ -1,12 +1,54 @@
 import './App.css'
+import {useCallback, useEffect, useState} from "react";
+import type {ICountry} from "./types";
+import axios from "axios";
 
 const App = () => {
+    const [countries, setCountries] = useState<ICountry[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
 
-  return (
+
+    const fetchData = useCallback(async () => {
+        try {
+            setLoading(true);
+
+            const response = await axios<ICountry[]>('https://restcountries.com/v2/all?fields=alpha3Code,name');
+            const countryApi = response.data;
+            setCountries(countryApi);
+
+
+        } catch (e) {
+            console.log(e)
+        } finally {
+            setLoading(false)
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchData()
+    }, [fetchData]);
+
+    const hidden: React.CSSProperties = {
+        overflowY: 'auto',
+        textAlign: 'left',
+        width: '35%',
+        height: ' 887px',
+        border: ' 2px solid #ccc',
+        borderRadius: '7px',
+        padding: '15px'
+    }
+
+
+return (
     <>
-
+        <div  style={hidden}>
+            {countries.map(country => (
+                <a className="nav-link" href="#" key={country.alpha3Code}>{country.name} </a>
+            ))}
+        </div>
     </>
-  )
-};
+)
+}
+;
 
 export default App
